@@ -46,5 +46,6 @@ def handler(event, context):
     except HTTPError as e:
         if e.code==404 and data is None and b'NoSuchKey' in e.read():return reply(200,rev='',data=None)
         if e.code in (409,412):return reply(409)
-        return reply(502,storage=e.code)
+        from xml.etree import ElementTree as ET
+        return reply(502,storage=e.code,reason=ET.fromstring(e.read()).findtext('Code'))
     except Exception: return reply(503)
